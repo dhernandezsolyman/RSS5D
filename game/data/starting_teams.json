@@ -1,0 +1,16 @@
+[
+  {
+    "id": "parking_lot_fc",
+    "name": "Parking Lot FC",
+    "color": "#4da6ff",
+    "attacks_right": true,
+    "player_ids": ["steve", "marco", "dave"]
+  },
+  {
+    "id": "parking_lot_united",
+    "name": "Parking Lot United",
+    "color": "#ef5b5b",
+    "attacks_right": false,
+    "player_ids": ["greg", "tito", "big_nate"]
+  }
+]

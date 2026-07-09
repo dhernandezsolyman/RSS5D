@@ -1,0 +1,157 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/scenes/match_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://engine/rendering/match_renderer.gd" id="2_renderer"]
+[ext_resource type="Script" path="res://game/ui/hud.gd" id="3_hud"]
+[ext_resource type="Script" path="res://game/ui/match_log.gd" id="4_log"]
+
+[node name="MatchSandbox" type="Node2D"]
+script = ExtResource("1_sandbox")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1300.0
+offset_bottom = 700.0
+mouse_filter = 2
+color = Color(0.035, 0.04, 0.035, 1)
+
+[node name="Title" type="Label" parent="."]
+offset_left = 25.0
+offset_top = 16.0
+offset_right = 700.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(0.94, 0.86, 0.29, 1)
+theme_override_font_sizes/font_size = 24
+text = "SOCCER EVOLUTION LAB  /  MATCH SANDBOX"
+
+[node name="Status" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 27.0
+offset_top = 52.0
+offset_right = 600.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.55, 0.62, 0.56, 1)
+theme_override_font_sizes/font_size = 14
+text = "INITIALIZING SIMULATION"
+
+[node name="Hud" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 925.0
+offset_bottom = 120.0
+mouse_filter = 2
+script = ExtResource("3_hud")
+
+[node name="HomeName" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 25.0
+offset_top = 87.0
+offset_right = 285.0
+offset_bottom = 116.0
+theme_override_colors/font_color = Color(0.3, 0.65, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "HOME"
+
+[node name="AwayName" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 640.0
+offset_top = 87.0
+offset_right = 900.0
+offset_bottom = 116.0
+theme_override_colors/font_color = Color(0.94, 0.36, 0.36, 1)
+theme_override_font_sizes/font_size = 18
+text = "AWAY"
+horizontal_alignment = 2
+
+[node name="Score" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 390.0
+offset_top = 79.0
+offset_right = 535.0
+offset_bottom = 118.0
+theme_override_font_sizes/font_size = 28
+text = "0 - 0"
+horizontal_alignment = 1
+
+[node name="Timer" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 535.0
+offset_top = 86.0
+offset_right = 600.0
+offset_bottom = 116.0
+theme_override_colors/font_color = Color(0.75, 0.78, 0.75, 1)
+theme_override_font_sizes/font_size = 18
+text = "00'"
+horizontal_alignment = 1
+
+[node name="Possession" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 260.0
+offset_top = 56.0
+offset_right = 665.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.52, 0.58, 0.53, 1)
+theme_override_font_sizes/font_size = 12
+text = "POSSESSION  50% / 50%"
+horizontal_alignment = 1
+
+[node name="MatchRenderer" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(25, 125)
+script = ExtResource("2_renderer")
+
+[node name="LogPanel" type="ColorRect" parent="."]
+offset_left = 950.0
+offset_top = 85.0
+offset_right = 1275.0
+offset_bottom = 645.0
+mouse_filter = 2
+color = Color(0.065, 0.075, 0.067, 1)
+
+[node name="LogBorder" type="ReferenceRect" parent="."]
+offset_left = 950.0
+offset_top = 85.0
+offset_right = 1275.0
+offset_bottom = 645.0
+mouse_filter = 2
+border_color = Color(0.28, 0.34, 0.29, 1)
+border_width = 2.0
+
+[node name="LogTitle" type="Label" parent="."]
+offset_left = 966.0
+offset_top = 100.0
+offset_right = 1255.0
+offset_bottom = 129.0
+theme_override_colors/font_color = Color(0.94, 0.86, 0.29, 1)
+theme_override_font_sizes/font_size = 17
+text = "MATCH LOG"
+
+[node name="LogRule" type="ColorRect" parent="."]
+offset_left = 966.0
+offset_top = 136.0
+offset_right = 1259.0
+offset_bottom = 138.0
+mouse_filter = 2
+color = Color(0.22, 0.27, 0.23, 1)
+
+[node name="MatchLog" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+offset_left = 966.0
+offset_top = 150.0
+offset_right = 1259.0
+offset_bottom = 628.0
+theme_override_colors/default_color = Color(0.78, 0.8, 0.78, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+scroll_following = true
+script = ExtResource("4_log")
+
+[node name="Footer" type="Label" parent="."]
+offset_left = 25.0
+offset_top = 663.0
+offset_right = 1275.0
+offset_bottom = 688.0
+theme_override_colors/font_color = Color(0.35, 0.4, 0.36, 1)
+theme_override_font_sizes/font_size = 12
+text = "SIMULATION-FIRST PROTOTYPE  ·  NO PLAYER INPUT  ·  PLACEHOLDER RENDERING"
+horizontal_alignment = 1

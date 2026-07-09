@@ -1,0 +1,29 @@
+class_name MatchFieldData
+extends RefCounted
+
+var width: float = 900.0
+var height: float = 520.0
+var goal_width: float = 150.0
+
+
+func clamp_position(value: Vector2, margin: float = 10.0) -> Vector2:
+	return Vector2(
+		clampf(value.x, margin, width - margin),
+		clampf(value.y, margin, height - margin)
+	)
+
+
+func goal_top() -> float:
+	return (height - goal_width) * 0.5
+
+
+func goal_bottom() -> float:
+	return goal_top() + goal_width
+
+
+func is_inside_goal_mouth(y: float) -> bool:
+	return y >= goal_top() and y <= goal_bottom()
+
+
+func attacking_goal(attacks_right: bool) -> Vector2:
+	return Vector2(width if attacks_right else 0.0, height * 0.5)

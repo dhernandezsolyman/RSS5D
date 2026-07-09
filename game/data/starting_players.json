@@ -1,0 +1,38 @@
+[
+  {
+    "id": "steve",
+    "name": "Steve",
+    "role": "forward",
+    "stats": { "passing": 3, "dribbling": 5, "shooting": 6, "speed": 5, "defending": 2 }
+  },
+  {
+    "id": "marco",
+    "name": "Marco",
+    "role": "midfielder",
+    "stats": { "passing": 7, "dribbling": 4, "shooting": 3, "speed": 4, "defending": 4 }
+  },
+  {
+    "id": "dave",
+    "name": "Dave",
+    "role": "defender",
+    "stats": { "passing": 4, "dribbling": 2, "shooting": 2, "speed": 3, "defending": 7 }
+  },
+  {
+    "id": "greg",
+    "name": "Greg",
+    "role": "forward",
+    "stats": { "passing": 3, "dribbling": 4, "shooting": 5, "speed": 5, "defending": 2 }
+  },
+  {
+    "id": "tito",
+    "name": "Tito",
+    "role": "midfielder",
+    "stats": { "passing": 6, "dribbling": 5, "shooting": 3, "speed": 4, "defending": 4 }
+  },
+  {
+    "id": "big_nate",
+    "name": "Big Nate",
+    "role": "defender",
+    "stats": { "passing": 3, "dribbling": 2, "shooting": 2, "speed": 3, "defending": 8 }
+  }
+]

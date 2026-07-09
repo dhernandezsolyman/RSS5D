@@ -8,6 +8,12 @@ signal match_finished(state: MatchState)
 var state: MatchState
 var rng := RandomNumberGenerator.new()
 var decision_engine := MatchDecisionEngine.new()
+var tuning: MatchTuning = MatchTuning.new()
+
+
+func configure(tuning_params: MatchTuning) -> void:
+	tuning = tuning_params
+	decision_engine.tuning = tuning_params
 
 
 func start_match(
@@ -24,6 +30,7 @@ func start_match(
 	state.field = field
 	state.duration_seconds = duration_seconds
 	for player in state.all_players():
+		player.tuning = tuning
 		player.reset_to_home()
 		player.intent_target = player.home_position
 	_kickoff(state.home_team)
@@ -38,7 +45,7 @@ func step(delta: float) -> void:
 	if state == null or state.finished:
 		return
 
-	var simulation_delta := minf(delta, 0.1)
+	var simulation_delta := minf(delta, tuning.max_step_seconds)
 	state.elapsed_seconds += simulation_delta
 	state.possession.update_time(simulation_delta, state.home_team.id)
 
@@ -69,7 +76,7 @@ func _update_carrier(delta: float) -> void:
 	var team := state.team_for_player(carrier)
 	if carrier.intent_target == Vector2.ZERO:
 		carrier.intent_target = state.field.attacking_goal(team.attacks_right)
-	carrier.move_toward_point(carrier.intent_target, delta, 0.72)
+	carrier.move_toward_point(carrier.intent_target, delta, tuning.carrier_speed_scale)
 	carrier.position = state.field.clamp_position(carrier.position)
 	state.ball.position = carrier.position
 
@@ -95,15 +102,15 @@ func _update_carrier(delta: float) -> void:
 func _execute_pass(carrier: SimPlayer, receiver: SimPlayer) -> void:
 	if receiver == null:
 		return
-	var target := receiver.position + receiver.velocity * 0.25
+	var target := receiver.position + receiver.velocity * tuning.pass_lead_factor
 	state.ball.position = carrier.position
 	state.ball.release(
 		target - carrier.position,
-		235.0 + carrier.stats.passing * 13.0,
+		tuning.pass_speed_base + carrier.stats.passing * tuning.pass_speed_per_passing,
 		receiver.id
 	)
 	state.possession.clear()
-	carrier.action_cooldown = 1.4
+	carrier.action_cooldown = tuning.pass_cooldown
 	_emit_event(
 		"pass",
 		"%s passes toward %s." % [carrier.display_name, receiver.display_name],
@@ -114,8 +121,8 @@ func _execute_pass(carrier: SimPlayer, receiver: SimPlayer) -> void:
 
 func _execute_dribble(carrier: SimPlayer, target: Vector2) -> void:
 	carrier.intent_target = state.field.clamp_position(target)
-	carrier.action_cooldown = 1.8
-	if rng.randf() < 0.45:
+	carrier.action_cooldown = tuning.dribble_cooldown
+	if rng.randf() < tuning.dribble_log_chance:
 		_emit_event(
 			"dribble",
 			"%s carries the ball forward." % carrier.display_name,
@@ -126,18 +133,22 @@ func _execute_dribble(carrier: SimPlayer, target: Vector2) -> void:
 
 func _execute_shot(carrier: SimPlayer, target: Vector2) -> void:
 	var team := state.team_for_player(carrier)
-	var accuracy := clampf(carrier.stats.shooting / 10.0, 0.15, 0.95)
-	var spread := (1.0 - accuracy) * state.field.goal_width * 1.8
+	var accuracy := clampf(
+		carrier.stats.shooting / 10.0,
+		tuning.shot_accuracy_min,
+		tuning.shot_accuracy_max
+	)
+	var spread := (1.0 - accuracy) * state.field.goal_width * tuning.shot_spread_multiplier
 	target.y += rng.randf_range(-spread, spread)
 	state.ball.position = carrier.position
 	state.ball.release(
 		target - carrier.position,
-		390.0 + carrier.stats.shooting * 18.0
+		tuning.shot_speed_base + carrier.stats.shooting * tuning.shot_speed_per_shooting
 	)
 	state.ball.is_shot = true
 	state.ball.last_touch_team_id = team.id
 	state.possession.clear()
-	carrier.action_cooldown = 2.2
+	carrier.action_cooldown = tuning.shot_cooldown
 	_emit_event(
 		"shot",
 		"%s shoots." % carrier.display_name,
@@ -155,10 +166,10 @@ func _update_free_ball(delta: float) -> void:
 
 	if state.ball.position.y < 0.0 or state.ball.position.y > state.field.height:
 		state.ball.position.y = clampf(state.ball.position.y, 0.0, state.field.height)
-		state.ball.velocity.y *= -0.45
+		state.ball.velocity.y *= tuning.side_bounce_factor
 
 	var receiver := state.find_player(state.ball.intended_receiver_id)
-	if receiver != null and receiver.position.distance_to(state.ball.position) < 22.0:
+	if receiver != null and receiver.position.distance_to(state.ball.position) < tuning.pass_catch_distance:
 		_give_possession(receiver, "receives the pass")
 		return
 
@@ -169,7 +180,7 @@ func _update_free_ball(delta: float) -> void:
 		if distance < closest_distance:
 			closest = player
 			closest_distance = distance
-	if closest != null and closest_distance < 15.0:
+	if closest != null and closest_distance < tuning.loose_ball_pickup_distance:
 		var description := "collects the loose ball"
 		if state.ball.intended_receiver_id != "" and closest.id != state.ball.intended_receiver_id:
 			description = "intercepts the pass"
@@ -183,12 +194,15 @@ func _attempt_tackle(delta: float) -> void:
 	var carrier_team := state.team_for_player(carrier)
 	var opponents := state.opponent_of(carrier_team)
 	for opponent in opponents.players:
-		if opponent.position.distance_to(carrier.position) > 20.0:
+		if opponent.position.distance_to(carrier.position) > tuning.tackle_range:
 			continue
-		var chance_per_second := 0.05 + opponent.stats.defending * 0.018
+		var chance_per_second := (
+			tuning.tackle_chance_base
+			+ opponent.stats.defending * tuning.tackle_chance_per_defending
+		)
 		if rng.randf() < chance_per_second * delta:
 			_give_possession(opponent, "wins the ball from %s" % carrier.display_name)
-			opponent.action_cooldown = 0.5
+			opponent.action_cooldown = tuning.tackle_winner_cooldown
 			return
 
 
@@ -200,15 +214,21 @@ func _update_off_ball_players(delta: float) -> void:
 			if owner != null and player.id == owner.id:
 				continue
 			var target: Vector2 = player.home_position
-			var ball_shift := (state.ball.position.x - state.field.width * 0.5) * 0.20
+			var ball_shift := (
+				(state.ball.position.x - state.field.width * 0.5) * tuning.off_ball_ball_shift
+			)
 			target.x += ball_shift
 			if owner != null and owner.team_id == team.id:
 				var direction := 1.0 if team.attacks_right else -1.0
-				target.x += direction * 55.0
+				target.x += direction * tuning.off_ball_attack_push
 			elif owner != null and owner.team_id == opponents.id:
 				if player == _nearest_player(state.ball.position, team.players):
 					target = owner.position
-			player.move_toward_point(state.field.clamp_position(target), delta, 0.82)
+			player.move_toward_point(
+				state.field.clamp_position(target),
+				delta,
+				tuning.off_ball_speed_scale
+			)
 			player.position = state.field.clamp_position(player.position)
 
 
@@ -264,7 +284,7 @@ func _give_possession(
 	state.possession.set_holder(player)
 	var team := state.team_for_player(player)
 	player.intent_target = state.field.attacking_goal(team.attacks_right)
-	player.action_cooldown = maxf(player.action_cooldown, 0.45)
+	player.action_cooldown = maxf(player.action_cooldown, tuning.possession_cooldown)
 	if log_event:
 		_emit_event(
 			"possession",

@@ -18,5 +18,10 @@ static func from_dictionary(data: Dictionary) -> PlayerStats:
 	return stats
 
 
-func movement_speed() -> float:
-	return 44.0 + speed * 7.0
+func movement_speed(tuning = null) -> float:
+	var base := 44.0
+	var per_stat := 7.0
+	if tuning != null:
+		base = tuning.movement_speed_base
+		per_stat = tuning.movement_speed_per_stat
+	return base + speed * per_stat

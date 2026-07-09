@@ -11,6 +11,7 @@ var velocity: Vector2 = Vector2.ZERO
 var intent_target: Vector2 = Vector2.ZERO
 var stats: PlayerStats = PlayerStats.new()
 var action_cooldown: float = 0.0
+var tuning = null
 
 
 static func from_dictionary(data: Dictionary) -> SimPlayer:
@@ -34,5 +35,5 @@ func move_toward_point(target: Vector2, delta: float, speed_scale: float = 1.0) 
 	if offset.length_squared() < 1.0:
 		velocity = Vector2.ZERO
 		return
-	velocity = offset.normalized() * stats.movement_speed() * speed_scale
+	velocity = offset.normalized() * stats.movement_speed(tuning) * speed_scale
 	position += velocity * delta

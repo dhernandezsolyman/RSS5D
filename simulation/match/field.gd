@@ -4,12 +4,14 @@ extends RefCounted
 var width: float = 900.0
 var height: float = 520.0
 var goal_width: float = 150.0
+var margin: float = 10.0
 
 
-func clamp_position(value: Vector2, margin: float = 10.0) -> Vector2:
+func clamp_position(value: Vector2, edge_margin: float = -1.0) -> Vector2:
+	var use_margin := margin if edge_margin < 0.0 else edge_margin
 	return Vector2(
-		clampf(value.x, margin, width - margin),
-		clampf(value.y, margin, height - margin)
+		clampf(value.x, use_margin, width - use_margin),
+		clampf(value.y, use_margin, height - use_margin)
 	)
 
 
